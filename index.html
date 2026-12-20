@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A little bouquet</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #080607; color: #e8d8d2; }
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: hidden; }
+  .scene {
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 28px 14px 18px; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 37%, #2b1718 0%, #100a0b 43%, #050405 78%);
+  }
+  .sparkle { position: absolute; color: #c99b83; opacity: .65; animation: twinkle 2.8s infinite ease-in-out; }
+  @keyframes twinkle { 0%,100% {opacity:.12; transform:scale(.7)} 50% {opacity:.85; transform:scale(1.2)} }
+  h1 { font-size: clamp(18px, 5vw, 25px); letter-spacing: .22em; font-weight: 400; margin: 0 0 5px; color: #e8b5aa; }
+  .subtitle { font-size: 10px; letter-spacing: .28em; color: #92736d; margin-bottom: 12px; }
+  canvas { width: min(94vw, 440px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 12px 28px #000); }
+  .message { margin-top: 0; color: #d7aaa0; font-size: 12px; letter-spacing: .08em; text-align: center; }
+  .code {
+    width: min(94vw, 440px); height: 104px; overflow: hidden; margin-top: 15px;
+    border-top: 1px solid #382426; padding: 10px 8px; color: #9d7772;
+    font-size: 9px; line-height: 1.65; opacity: .65;
+    mask-image: linear-gradient(to bottom, black 65%, transparent);
+  }
+  .code .num { color: #59474a; display: inline-block; width: 25px; }
+  .code .kw { color: #d79a91; }
+  .hint { position: absolute; bottom: 10px; font-size: 8px; color: #6d5654; letter-spacing: .16em; }
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+  <h1>A LITTLE SOMETHING</h1>
+  <div class="subtitle">MADE WITH LOVE · JUST FOR YOU</div>
+  <canvas id="art" width="180" height="220" aria-label="Animated pixel art bouquet"></canvas>
+  <div class="message">some flowers, just because 🌷</div>
+  <div class="code" aria-hidden="true">
+    <div><span class="num">301</span><span class="kw">const</span> littleDetails = [ petals, colors, memories ];</div>
+    <div><span class="num">302</span><span class="kw">for</span> (let flower <span class="kw">of</span> bouquet) {</div>
+    <div><span class="num">303</span>&nbsp;&nbsp;flower.bloom();</div>
+    <div><span class="num">304</span>&nbsp;&nbsp;flower.color = <span class="kw">"pink"</span>;</div>
+    <div><span class="num">305</span>&nbsp;&nbsp;send a little happiness();</div>
+    <div><span class="num">306</span>}</div>
+    <div><span class="num">307</span><span class="kw">// made with care, one pixel at a time</span></div>
+  </div>
+  <div class="hint">A SMALL DIGITAL BOUQUET</div>
+</main>
+<script>
+const canvas = document.getElementById("art");
+const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+const W = canvas.width, H = canvas.height;
+let tick = 0;
+const petals = Array.from({length: 22}, () => ({
+  x: Math.random()*W, y: Math.random()*H, speed: .25+Math.random()*.55,
+  drift: (Math.random()-.5)*.5, size: 2+Math.random()*2
+}));
+function rect(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),w,h); }
+function flower(cx,cy,s,shade,phase){
+  // petals
+  const colors = [shade, "#e78b91", "#f2b1ad", "#b94f60"];
+  for(let i=0;i<8;i++){
+    const a = i*Math.PI/4 + phase;
+    const x = cx + Math.cos(a)*s*.72;
+    const y = cy + Math.sin(a)*s*.72;
+    rect(x-4,y-5,8,9,colors[i%colors.length]);
+    rect(x-3,y-6,5,2,"#f4c0b8");
+  }
+  rect(cx-4,cy-4,8,8,"#8c3c4c");
+  rect(cx-2,cy-2,4,4,"#e6b26f");
+}
+function draw(){
+  tick += .025;
+  ctx.clearRect(0,0,W,H);
+  // falling petals
+  petals.forEach(p=>{
+    p.y += p.speed; p.x += p.drift + Math.sin(tick+p.y*.04)*.18;
+    if(p.y>H){p.y=-5;p.x=Math.random()*W;}
+    rect(p.x,p.y,p.size+1,p.size,"#c66e78");
+  });
+  // bouquet wrapper behind flowers
+  rect(35,65,110,7,"#8d6a55");
+  rect(29,72,122,8,"#b18a6c");
+  for(let i=0;i<7;i++){ rect(31+i*2,80+i*8,118-i*4,7,i%2?"#8e6d59":"#aa8468"); }
+  // stems and leaves
+  for(let i=0;i<9;i++){
+    const x=63+i*7;
+    rect(x,86+(i%3)*4,3,63,"#31543b");
+    rect(x-5,112+i%4*5,8,4,"#4e7548");
+    rect(x+2,126+i%3*4,8,4,"#3c6841");
+  }
+  // bouquet flowers
+  const blooms = [
+    [56,49,13,"#d56c78"],[78,34,14,"#e1848d"],[101,42,15,"#d96e7d"],
+    [124,53,13,"#e58b91"],[43,70,12,"#bd5265"],[68,70,14,"#e98f96"],
+    [94,67,14,"#d76c7b"],[119,76,13,"#eea0a0"],[83,91,12,"#d96d7a"]
+  ];
+  blooms.forEach((b,i)=>flower(b[0],b[1],b[2],b[3],Math.sin(tick+i)*.04));
+  // wrapper front, folded paper
+  rect(42,128,96,7,"#b18a6c");
+  for(let i=0;i<8;i++) rect(47+i*5,135+i*5,86-i*10,5,i%2?"#9b765f":"#c19a78");
+  rect(82,158,16,23,"#a98265");
+  rect(73,161,34,5,"#d19b91");
+  rect(66,166,48,6,"#c47c7d");
+  rect(79,172,19,6,"#d99a91");
+  // bow loops and tails
+  rect(49,160,29,12,"#d88d8d"); rect(102,160,29,12,"#d88d8d");
+  rect(55,163,17,5,"#f0b0a8"); rect(108,163,17,5,"#f0b0a8");
+  rect(84,166,12,13,"#c9787e");
+  for(let i=0;i<4;i++){rect(78-i*3,178+i*5,5,4,"#d18a88");rect(99+i*3,178+i*5,5,4,"#d18a88");}
+  // tiny highlights
+  rect(18,52,2,2,"#d7b49a"); rect(155,102,2,2,"#d7b49a"); rect(25,145,2,2,"#d7b49a");
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
